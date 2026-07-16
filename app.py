@@ -14,27 +14,27 @@ WATSONX_API_KEY = os.environ.get("WATSONX_API_KEY", "your-watsonx-api-key")
 WATSONX_PROJECT_ID = os.environ.get("WATSONX_PROJECT_ID", "your-project-id")
 WATSONX_URL = os.environ.get("WATSONX_URL", "https://us-south.ml.cloud.ibm.com")
 
-def get_granite_model(model_id="ibm/granite-13b-instruct-v2"):
+def get_granite_model(model_id="ibm/granite-4-h-small"):
     credentials = Credentials(api_key=WATSONX_API_KEY, url=WATSONX_URL)
     return ModelInference(
         model_id=model_id,
         credentials=credentials,
         project_id=WATSONX_PROJECT_ID,
-        params={
-            GenParams.MAX_NEW_TOKENS: 900,
-            GenParams.MIN_NEW_TOKENS: 80,
-            GenParams.TEMPERATURE: 0.75,
-            GenParams.TOP_P: 0.9,
-            GenParams.TOP_K: 50,
-            GenParams.REPETITION_PENALTY: 1.1,
-        }
     )
 
-def granite_generate(prompt: str, model_id="ibm/granite-13b-instruct-v2") -> str:
+def granite_generate(prompt: str, model_id="ibm/granite-4-h-small") -> str:
     try:
         model = get_granite_model(model_id)
-        response = model.generate_text(prompt=prompt)
-        return response.strip() if response else "No response generated."
+        messages = [{"role": "user", "content": prompt}]
+        response = model.chat(
+            messages=messages,
+            params={
+                GenParams.MAX_NEW_TOKENS: 900,
+                GenParams.TEMPERATURE: 0.75,
+                GenParams.TOP_P: 0.9,
+            }
+        )
+        return response["choices"][0]["message"]["content"].strip()
     except Exception as e:
         return f"[IBM Granite Error]: {str(e)}"
 
